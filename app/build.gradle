@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.arafat.floattouch'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.arafat.floattouch"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        // Key is not kept in the repo; without it the build uses the debug key.
+        if (file('floattouch.jks').exists()) {
+            shared {
+                storeFile file('floattouch.jks')
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'floattouch'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig signingConfigs.findByName('shared') ?: signingConfigs.debug }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.findByName('shared') ?: signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { abortOnError false; checkReleaseBuilds false }
+}
